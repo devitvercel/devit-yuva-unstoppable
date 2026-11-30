@@ -56,6 +56,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Self-hosting: emits .next/standalone with a minimal server.js
+  // (run with `PORT=3005 HOSTNAME=0.0.0.0 node server.js`).
+  output: "standalone",
   // Prevents Next.js from sending `X-Powered-By: Next.js`
   poweredByHeader: false,
   compress: true,

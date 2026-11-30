@@ -1,4 +1,4 @@
-import { parseText, parseBool } from "@/lib/parsers/acf.parser";
+import { parseText, parseBool, stripHtml } from "@/lib/parsers/acf.parser";
 import type { MediaAsset } from "@/types/global.types";
 import type {
   ArticleItem,
@@ -151,6 +151,20 @@ function parseGalleryHref(item: GalleryItemScf): string | undefined {
   return href || undefined;
 }
 
+/**
+ * Splits the SCF Text Area write-up into plain-text paragraphs. Handles both the
+ * raw value (blank-line separated) and the formatted one ("<p>…</p>" / "<br />"),
+ * so the "New Lines" setting in WordPress doesn't matter. Rendered as text, never HTML.
+ */
+function parseGalleryWriteUp(raw: unknown): string[] | undefined {
+  if (typeof raw !== "string" || !raw.trim()) return undefined;
+  const paragraphs = raw
+    .split(/<\/p>|<br\s*\/?>|\r?\n\s*\r?\n/i)
+    .map((part) => stripHtml(part))
+    .filter(Boolean);
+  return paragraphs.length > 0 ? paragraphs : undefined;
+}
+
 export function parseGalleryItems(
   rows: GalleryItemScf[] | false | undefined
 ): GalleryItem[] {
@@ -166,6 +180,7 @@ export function parseGalleryItems(
           date: parseText(item.date) || undefined,
           img: parseMediaAsset(item.img, { src: "", alt: title }),
           href: parseGalleryHref(item),
+          writeUp: parseGalleryWriteUp(item.video_write_up),
         },
         index,
       };

@@ -1,0 +1,15 @@
+RewriteEngine On
+
+# /cms or /cms/  ->  WordPress login (dashboard if already logged in)
+RewriteRule ^cms/?$ /cms/wp-admin/ [R=302,L]
+
+# anything else under /cms is served by WordPress, not Next
+RewriteRule ^cms/ - [L]
+
+# block sensitive files, since the app lives in the web root
+<FilesMatch "^(\.env.*|package(-lock)?\.json|pnpm-.*|next\.config\.ts|server\.js|tsconfig.*|.*\.md)$">
+  Require all denied
+</FilesMatch>
+RewriteRule ^(src|node_modules|scripts|docs|scratch|\.agents|\.claude|\.idea)(/|$) - [F,L]
+RewriteRule ^\.next/(?!static/) - [F,L]
+ 

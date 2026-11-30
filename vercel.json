@@ -1,0 +1,14 @@
+{
+  "redirects": [
+    {
+      "source": "/cms",
+      "destination": "https://cmsyuvaunstoppable.devitsandbox.com/cms/wp-admin/",
+      "permanent": false
+    },
+    {
+      "source": "/cms/:path*",
+      "destination": "https://cmsyuvaunstoppable.devitsandbox.com/cms/:path*",
+      "permanent": false
+    }
+  ]
+}
