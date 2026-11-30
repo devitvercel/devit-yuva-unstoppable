@@ -50,6 +50,8 @@ export interface GalleryItemScf {
   link?: string;
   video_url?: string;
   videoUrl?: string;
+  /** Write-up shown under the title in the video pop-up (SCF Text Area). */
+  video_write_up?: string;
   active?: boolean;
 }
 
@@ -134,6 +136,8 @@ export interface GalleryItem {
   date?: string;
   img: MediaAsset;
   href?: string;
+  /** Video write-up as plain-text paragraphs, shown in the pop-up under the title. */
+  writeUp?: string[];
 }
 
 export interface ArticleItem {
