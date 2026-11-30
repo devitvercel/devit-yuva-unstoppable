@@ -127,6 +127,13 @@ const GalleryVideoModal = ({
           >
             {item.title}
           </h3>
+          {item.writeUp && item.writeUp.length > 0 && (
+            <div className="mt-3 flex max-h-[30vh] flex-col gap-3 overflow-y-auto pr-2 font-sans text-[14px] font-medium leading-6 text-[#5b403e] sm:text-[15px]">
+              {item.writeUp.map((paragraph, i) => (
+                <p key={i}>{paragraph}</p>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>,
