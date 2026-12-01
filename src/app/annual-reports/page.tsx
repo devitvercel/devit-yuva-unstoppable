@@ -10,4 +10,4 @@ export default async function Page() {
   return <ImpactSubPage slug="annual-reports" />;
 }
 
-export const revalidate = 3600;
+export const revalidate = 86400;

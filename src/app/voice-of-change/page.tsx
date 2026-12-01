@@ -8,4 +8,4 @@ export default async function Page() {
   return <VoiceOfChangePage />;
 }
 
-export const revalidate = 3600;
+export const revalidate = 86400;

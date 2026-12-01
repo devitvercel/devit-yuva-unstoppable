@@ -5,6 +5,7 @@ import {
 } from "@/constants/contentSource.constants";
 import {
   REVALIDATE_TIME,
+  WP_CACHE_TAGS,
   WP_ENDPOINTS,
   WP_YARPP_API_BASE,
   WP_QUERY,
@@ -90,10 +91,19 @@ function taxonomyIds(item: WPContentItem, field: string): number[] {
   return Array.isArray(raw) ? (raw as number[]) : [];
 }
 
+/** Fetch cache options for a content source (tagged by its WP post type). */
+function contentCacheOptions(source: ContentSource) {
+  return {
+    revalidate: REVALIDATE_TIME.POSTS,
+    tags: [WP_CACHE_TAGS.postType(source.postType)],
+  };
+}
+
 async function fetchByIds<T extends { id: number }>(
   endpoint: string,
   ids: number[],
-  fields: string
+  fields: string,
+  source: ContentSource
 ): Promise<Map<number, T>> {
   const map = new Map<number, T>();
   if (ids.length === 0) return map;
@@ -107,7 +117,7 @@ async function fetchByIds<T extends { id: number }>(
 
   try {
     const res = await wpFetch(url, {
-      next: { revalidate: REVALIDATE_TIME.POSTS },
+      next: contentCacheOptions(source),
       headers: { Accept: "application/json" },
     });
     if (!res.ok) return map;
@@ -140,12 +150,14 @@ async function enrichContentItems(
     fetchByIds<WPMediaItem>(
       WP_ENDPOINTS.MEDIA,
       mediaIds,
-      "id,source_url,alt_text"
+      "id,source_url,alt_text",
+      source
     ),
     fetchByIds<WPCategoryItem>(
       source.taxonomyEndpoint,
       catIds,
-      "id,name,slug"
+      "id,name,slug",
+      source
     ),
   ]);
 
@@ -207,7 +219,7 @@ export const fetchContentItems = cache(
 
     try {
       const res = await wpFetch(url, {
-        next: { revalidate: REVALIDATE_TIME.POSTS },
+        next: contentCacheOptions(source),
         headers: { Accept: "application/json" },
       });
 
@@ -248,7 +260,7 @@ export const fetchContentCategories = cache(
 
     try {
       const res = await wpFetch(url, {
-        next: { revalidate: REVALIDATE_TIME.POSTS },
+        next: contentCacheOptions(source),
         headers: { Accept: "application/json" },
       });
       if (!res.ok) return [];
@@ -286,7 +298,7 @@ export const fetchContentBySlugResult = cache(
 
     try {
       const res = await wpFetch(url, {
-        next: { revalidate: REVALIDATE_TIME.POSTS },
+        next: contentCacheOptions(source),
         headers: { Accept: "application/json" },
       });
       if (!res.ok) return { item: null, missing: false, failed: true };
@@ -359,7 +371,7 @@ export const fetchContentMeta = cache(
 
     try {
       const res = await wpFetch(url, {
-        next: { revalidate: REVALIDATE_TIME.POSTS },
+        next: contentCacheOptions(source),
         headers: { Accept: "application/json" },
       });
       if (!res.ok) return null;
@@ -386,7 +398,7 @@ export const fetchRelatedPosts = cache(
 
     try {
       const res = await wpFetch(url, {
-        next: { revalidate: REVALIDATE_TIME.POSTS },
+        next: contentCacheOptions(BLOG_CONTENT_SOURCE),
         headers: { Accept: "application/json" },
       });
       if (!res.ok) return [];
@@ -422,7 +434,7 @@ export const fetchRelatedPressArticles = cache(
 
     try {
       const res = await wpFetch(url, {
-        next: { revalidate: REVALIDATE_TIME.POSTS },
+        next: contentCacheOptions(source),
         headers: { Accept: "application/json" },
       });
       if (!res.ok) return [];

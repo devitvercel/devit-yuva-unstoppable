@@ -8,7 +8,7 @@ import {
   buildFallbackMetadata,
 } from "@/lib/seo/metadata.builder";
 import YoastSchemaRenderer from "@/lib/seo/YoastSchemaRenderer";
-import { PAGE_REVALIDATE, PAGE_SLUGS } from "@/constants/wp.constants";
+import { PAGE_SLUGS } from "@/constants/wp.constants";
 import { APP_ROUTES } from "@/constants/navigation.constants";
 import HeroSection from "@/components/home/heroSection/HeroSection";
 import StatsSection from "@/components/home/statsSection/StatsSection";
@@ -22,8 +22,6 @@ import CsrPartnersSection from "@/components/home/csrPartnersSection/CsrPartners
 import TrustSection from "@/components/home/trustSection/TrustSection";
 import OurReachSection from "@/components/home/ourReachSection/OurReachSection";
 import LargeBannerSection from "@/components/common/largeBannerSection/LargeBannerSection";
-
-export const revalidate = PAGE_REVALIDATE[PAGE_SLUGS.HOME];
 
 const HOME_SEO_FALLBACK = {
   title: "Yuva — Transforming Government Schools Across India",

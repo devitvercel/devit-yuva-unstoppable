@@ -11,6 +11,8 @@ import {
 export interface ContentSource {
   /** Human-readable label for logs. */
   label: string;
+  /** WordPress post type slug; drives the cache tag the webhook expires. */
+  postType: string;
   /** REST collection endpoint, e.g. /wp/v2/posts. */
   postsEndpoint: string;
   /** REST taxonomy endpoint, e.g. /wp/v2/categories. */
@@ -39,6 +41,7 @@ export interface ContentSource {
  */
 export const BLOG_CONTENT_SOURCE: ContentSource = {
   label: "blog posts",
+  postType: "post",
   postsEndpoint: WP_ENDPOINTS.POSTS,
   taxonomyEndpoint: WP_ENDPOINTS.CATEGORIES,
   taxonomyQueryParam: "categories",
@@ -56,6 +59,7 @@ export const BLOG_CONTENT_SOURCE: ContentSource = {
  */
 export const PRESS_CONTENT_SOURCE: ContentSource = {
   label: "press articles",
+  postType: "press-article",
   postsEndpoint: WP_ENDPOINTS.PRESS_ARTICLES,
   taxonomyEndpoint: WP_ENDPOINTS.PRESS_CATEGORIES,
   taxonomyQueryParam: "press-category",

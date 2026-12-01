@@ -55,7 +55,7 @@ export default async function Page({ params }: PageProps) {
 // Route-segment config MUST live in the route file itself and be a static
 // literal (Next rejects an imported const). 1 hour — keep in sync with
 // REVALIDATE_TIME.POSTS, which drives the underlying fetches.
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 // A dynamic segment without generateStaticParams is only ISR-cached at runtime
 // with force-static (see Next docs: generateStaticParams → "All paths at

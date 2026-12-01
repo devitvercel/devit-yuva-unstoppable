@@ -102,43 +102,48 @@ export const PAGE_SLUGS = {
 } as const;
 
 /**
- * Next.js ISR revalidation windows, in seconds.
- * The lowest fetch `revalidate` on a route wins over the route's own
- * `export const revalidate`, so keep these at or above the route values.
+ * Upper bound for the time-based refresh. Every page route exports
+ * `revalidate = 86400` (route config must be a literal), and Next.js uses the
+ * lowest value on a route, so the env var can only shorten the window below this.
  */
+const MAX_REVALIDATE_SECONDS = 86400;
+const MIN_REVALIDATE_SECONDS = 60;
+const DEFAULT_REVALIDATE_SECONDS = 3600;
+
+function readRevalidateSeconds(): number {
+  const raw = Number(process.env.WP_REVALIDATE_SECONDS);
+  if (!Number.isFinite(raw) || raw <= 0) return DEFAULT_REVALIDATE_SECONDS;
+  return Math.min(
+    MAX_REVALIDATE_SECONDS,
+    Math.max(MIN_REVALIDATE_SECONDS, Math.floor(raw))
+  );
+}
+
+/**
+ * Time-based refresh window (seconds) for all WordPress data, set by the
+ * `WP_REVALIDATE_SECONDS` env var (60–86400, default 3600).
+ *
+ * This is only a safety net: edits saved in WP Admin are pushed to the site
+ * immediately through the `/api/revalidate` webhook, which expires the
+ * matching cache tags (see WP_CACHE_TAGS).
+ */
+export const WP_REVALIDATE_SECONDS = readRevalidateSeconds();
+
 export const REVALIDATE_TIME = {
-  PAGES: 3600,
-  GLOBAL: 3600,
-  /**
-   * Blog posts/list. Editorial content changes infrequently, so a longer window
-   * avoids needless slow upstream re-renders and ISR writes. 1 hour.
-   */
-  POSTS: 3600,
+  PAGES: WP_REVALIDATE_SECONDS,
+  GLOBAL: WP_REVALIDATE_SECONDS,
+  POSTS: WP_REVALIDATE_SECONDS,
 } as const;
 
 /**
- * Per-page ISR override.
+ * Cache tags attached to WordPress fetches, so the webhook can expire exactly
+ * the data that changed. Every wpFetch also carries `ALL`.
  */
-export const PAGE_REVALIDATE: Record<string, number> = {
-  [PAGE_SLUGS.HOME]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.VOICE_OF_CHANGE]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.IMPACT]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.OUR_VISION]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.OUR_PEOPLE]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.OUR_STORY]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.CONTACT]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.DONATE]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.VOLUNTEER]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.CAREERS]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.LIFE_AT_YUVA]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.AWARD_RECOGNITION]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.ALIGNMENT_WITH_UN_SDGS]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.COMMUNITY_RESPONSE]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.CSR_PARTNERS]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.AUDIT_PARTNERS]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.DONORS_AUDIT_PARTNERS]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.ANNUAL_REPORTS]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.GALLERY]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.BLOGS]: REVALIDATE_TIME.PAGES,
-  [PAGE_SLUGS.PRESS_AND_MEDIA]: REVALIDATE_TIME.PAGES,
-};
+export const WP_CACHE_TAGS = {
+  ALL: "wp",
+  MEDIA: "wp:media",
+  /** One WP page (by WordPress slug). */
+  page: (wpSlug: string) => `wp:page:${wpSlug}`,
+  /** Every item + taxonomy of a WP post type, e.g. "post", "press-article". */
+  postType: (postType: string) => `wp:type:${postType}`,
+} as const;
