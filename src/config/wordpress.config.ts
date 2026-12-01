@@ -1,5 +1,4 @@
 import {
-  PAGE_REVALIDATE,
   PAGE_SLUGS,
   REVALIDATE_TIME,
   WP_API_BASE,
@@ -37,7 +36,6 @@ export const WP_CONFIG = {
   revalidate: {
     pages: REVALIDATE_TIME.PAGES,
     global: REVALIDATE_TIME.GLOBAL,
-    perPage: PAGE_REVALIDATE,
   },
 
   enableRawHeadInjection: process.env.NEXT_PUBLIC_RAW_HEAD_INJECTION === "true",

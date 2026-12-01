@@ -2,6 +2,7 @@ import {cache} from "react";
 import {
   PAGE_SLUGS,
   REVALIDATE_TIME,
+  WP_CACHE_TAGS,
   WP_ENDPOINTS,
 } from "@/constants/wp.constants";
 import {MEDIA_FALLBACKS} from "@/data/media/media.fallbacks";
@@ -222,7 +223,10 @@ async function fetchGallerySearchRows(
     const response = await wpFetch(
       `${WP_ENDPOINTS.GALLERY_SEARCH}?${params.toString()}`,
       {
-        next: {revalidate: REVALIDATE_TIME.PAGES},
+        next: {
+          revalidate: REVALIDATE_TIME.PAGES,
+          tags: [WP_CACHE_TAGS.page(wpSlug)],
+        },
         headers: {Accept: "application/json"},
       }
     );

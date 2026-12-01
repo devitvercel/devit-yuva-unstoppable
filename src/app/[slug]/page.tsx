@@ -24,4 +24,4 @@ export default async function Page({ params }: PageProps) {
   return <ProgrammePage slug={slug} />;
 }
 
-export const revalidate = 3600;
+export const revalidate = 86400;

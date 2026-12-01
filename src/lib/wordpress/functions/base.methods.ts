@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { WP_CONFIG } from "@/config/wordpress.config";
 import { wpFetch } from "@/lib/wordpress/wpFetch";
-import { PAGE_REVALIDATE, REVALIDATE_TIME } from "@/constants/wp.constants";
+import { REVALIDATE_TIME, WP_CACHE_TAGS } from "@/constants/wp.constants";
 import { decodeEntities } from "@/lib/parsers/acf.parser";
 import type {
   WPApiResponse,
@@ -21,7 +21,7 @@ export const fetchWPPage = cache(
   async <TScf = Record<string, unknown>>(
     slug: string
   ): Promise<WPApiResponse<WPPage<TScf>>> => {
-    const revalidate = PAGE_REVALIDATE[slug] ?? REVALIDATE_TIME.PAGES;
+    const revalidate = REVALIDATE_TIME.PAGES;
     const url =
       `${WP_CONFIG.endpoints.pages}?slug=${encodeURIComponent(slug)}` +
       `&scf_format=${WP_CONFIG.query.scfFormat}` +
@@ -33,7 +33,7 @@ export const fetchWPPage = cache(
 
     try {
       const res = await wpFetch(url, {
-        next: { revalidate },
+        next: { revalidate, tags: [WP_CACHE_TAGS.page(slug)] },
         headers: { Accept: "application/json" },
       });
 
@@ -80,7 +80,7 @@ export const fetchMediaUrl = cache(
 
     try {
       const res = await wpFetch(url, {
-        next: { revalidate },
+        next: { revalidate, tags: [WP_CACHE_TAGS.MEDIA] },
         headers: { Accept: "application/json" },
       });
       if (!res.ok) return "";
