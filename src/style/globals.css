@@ -177,3 +177,54 @@ html {
 .sdg-goals-infinite-scroll::-webkit-scrollbar {
   display: none;
 }
+
+/* ===== Gallery video popup: fit any screen ===== */
+ 
+/* Overlay: keep it inside the viewport */
+div[role="dialog"][aria-labelledby="gallery-video-modal-title"] {
+  overflow: hidden;
+}
+ 
+/* Modal box (the direct child that holds video + text) */
+div[role="dialog"][aria-labelledby="gallery-video-modal-title"] > div.relative.z-10 {
+  max-height: calc(100vh - 2.5rem);   /* fallback */
+  max-height: calc(100dvh - 2.5rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+ 
+/* Video wrapper: never taller than 55% of the screen */
+div[role="dialog"][aria-labelledby="gallery-video-modal-title"] .aspect-video {
+  flex: 0 0 auto;
+  max-height: 55vh;                    /* fallback */
+  max-height: 55dvh;
+  width: 100%;
+}
+ 
+div[role="dialog"][aria-labelledby="gallery-video-modal-title"] .aspect-video video {
+  object-fit: contain;                 /* letterbox instead of stretch */
+}
+ 
+/* Text block under the video: takes the remaining space */
+div[role="dialog"][aria-labelledby="gallery-video-modal-title"] .aspect-video + div {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;                       /* required so scrolling can kick in */
+}
+ 
+/* Description: scrolls inside if it's still too long */
+div[role="dialog"][aria-labelledby="gallery-video-modal-title"] .aspect-video + div > div {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;                    /* removes the old max-h-[30vh] */
+  overflow-y: auto;
+}
+ 
+/* Extra tightening for short laptop screens */
+@media (max-height: 800px) {
+  div[role="dialog"][aria-labelledby="gallery-video-modal-title"] .aspect-video {
+    max-height: 50dvh;
+  }
+}
